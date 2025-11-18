@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Urbi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Poppins:wght@100;300;400;600;700&family=Pacifico&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #ff1493;
+            --secondary: #ff69b4;
+            --tertiary: #ffb6d9;
+            --gold: #ffd700;
+            --dark: #0d0221;
+            --darker: #03001e;
+            --accent: #370c3a;
+            --text: #fff0f3;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: linear-gradient(135deg, var(--darker) 0%, var(--dark) 50%, var(--accent) 100%);
+            font-family: 'Poppins', sans-serif;
+            color: var(--text);
+            letter-spacing: 0.5px;
+        }
+
+        /* Canvas Background */
+        #canvas-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        /* Main Container */
+        .container {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        /* Intro Screen */
+        .intro-screen {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(13, 2, 33, 0.95), rgba(3, 0, 30, 0.98));
+            backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 100;
+            transition: opacity 1s ease;
+        }
+
+        .start-btn {
+            padding: 16px 48px;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border: 2px solid var(--gold);
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(255, 20, 147, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            position: relative;
+            overflow: hidden;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .start-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.3), transparent);
+            transition: left 0.4s ease;
+            z-index: 1;
+        }
+
+        .start-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 8px 30px rgba(255, 20, 147, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            border-color: var(--gold);
+        }
+
+        .start-btn:hover::before {
+            left: 100%;
+        }
+
+        .start-btn:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+
+        /* Typography */
+        h1.title {
+            font-family: 'Playfair Display', serif;
+            font-size: 5.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--gold) 0%, var(--primary) 50%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            opacity: 0; /* Hidden initially */
+            text-shadow: 0 0 30px rgba(255, 215, 0, 0.3);
+            animation: gradient-glow 3s ease-in-out infinite;
+            letter-spacing: -1px;
+        }
+
+        @keyframes gradient-glow {
+            0%, 100% {
+                filter: drop-shadow(0px 0px 10px rgba(255, 215, 0, 0.4));
+            }
+            50% {
+                filter: drop-shadow(0px 0px 25px rgba(255, 20, 147, 0.6));
+            }
+        }
+
+        h2 {
+            font-family: 'Pacifico', cursive;
+            font-size: 2.5rem;
+            color: var(--gold);
+            font-weight: 400;
+            margin: 20px 0;
+            opacity: 0;
+            animation: float-in 1s ease-out forwards 0.5s;
+        }
+
+        @keyframes float-in {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        p.message {
+            font-size: 1.2rem;
+            font-family: 'Pacifico', cursive;
+            font-weight: 400;
+            max-width: 600px;
+            line-height: 1.8;
+            opacity: 0;
+            margin-top: 20px;
+            color: rgba(255, 255, 255, 0.9);
+            letter-spacing: 0.5px;
+        }
+
+        /* Photo Gallery */
+        .gallery {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(ellipse at center, rgba(255, 215, 0, 0.05) 0%, transparent 70%);
+        }
+
+        .photo-card {
+            position: absolute;
+            width: 250px;
+            height: 350px;
+            background: linear-gradient(135deg, var(--secondary) 0%, rgba(255, 182, 217, 0.5) 100%);
+            padding: 15px;
+            box-shadow: 0 15px 40px rgba(255, 20, 147, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+            transform: scale(0) rotate(0deg);
+            opacity: 0;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+        }
+
+        .photo-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 25px 50px rgba(255, 20, 147, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+        }
+
+        .photo-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 16px;
+        }
+
+        /* Music Control (Hidden but functional) */
+        #bg-music {
+            display: none;
+        }
+        
+        .final-msg {
+            position: absolute;
+            bottom: 10%;
+            font-size: 2rem;
+            font-family: 'Pacifico', cursive;
+            opacity: 0;
+            color: var(--gold);
+            font-weight: 400;
+            animation: pulse-glow 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-glow {
+            0%, 100% {
+                opacity: 0;
+                transform: scale(0.9);
+                text-shadow: 0 0 10px rgba(255, 215, 0, 0.3);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1);
+                text-shadow: 0 0 30px rgba(255, 215, 0, 0.8);
+            }
+        }
+
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas-bg"></canvas>
+
+    <div class="intro-screen" id="intro">
+        <h2 style="margin-bottom: 20px;">For Urbi ❤️</h2>
+        <button class="start-btn" onclick="startExperience()">Open Gift</button>
+    </div>
+
+    <div class="container">
+        <h1 class="title">Happy Birthday Urbi!</h1>
+        
+        <div class="gallery">
+            <div class="photo-card" id="p1">
+                <img src="ub6.jpg" alt="Urbi Photo 1">
+            </div>
+            <div class="photo-card" id="p2">
+                <img src="ub7.jpg" alt="Urbi Photo 2">
+            </div>
+            <div class="photo-card" id="p3">
+                <img src="ub1.jpg" alt="Urbi Photo 3">
+            </div>
+        </div>
+
+        <p class="message">
+            On your special day, I want you to know that you're not just someone I care about—<br>
+            you're my person, my safe place, my reason to smile every single day.<br><br>
+            Every moment with you feels like home. Your laughter is my favorite sound,<br>
+            your kindness inspires me, and your presence makes everything feel right.<br><br>
+            Thank you for being you, for loving me the way you do,<br>
+            and for making my life infinitely more beautiful.<br><br>
+            I love you more than words could ever say. Happy Birthday to the love of my life. ❤️
+        </p>
+        
+        <div class="final-msg">I Love You</div>
+    </div>
+
+    <audio id="bg-music" loop>
+        <source src="senorita.mp3" type="audio/mp3">
+    </audio>
+
+    <script>
+        // --- CONFIGURATION ---
+        // 1. Images: Change the src="" in the HTML above.
+        // 2. Music: Change the src="" in the <audio> tag above.
+
+        // --- ANIMATION LOGIC ---
+
+        function startExperience() {
+            const audio = document.getElementById('bg-music');
+            const intro = document.getElementById('intro');
+            
+            // 1. Play Audio
+            audio.volume = 0.5;
+            audio.play().catch(e => console.log("Audio play failed due to policy"));
+
+            // 2. Fade out intro
+            gsap.to(intro, {
+                duration: 1,
+                opacity: 0,
+                onComplete: () => {
+                    intro.style.display = 'none';
+                    runSequence();
+                }
+            });
+        }
+
+        function runSequence() {
+            const tl = gsap.timeline();
+
+            // Sequence of animations
+            tl.to(".title", { duration: 2, opacity: 1, y: -50, ease: "power2.out" })
+              .to(".message", { duration: 2, opacity: 1, y: -20 }, "-=1")
+              
+              // Photo 1
+              .to("#p1", { duration: 1, opacity: 1, scale: 1, rotation: -10, x: -150, ease: "back.out(1.7)" })
+              // Photo 2
+              .to("#p2", { duration: 1, opacity: 1, scale: 1, rotation: 10, x: 150, ease: "back.out(1.7)" }, "-=0.5")
+              // Photo 3 (Center)
+              .to("#p3", { duration: 1.5, opacity: 1, scale: 1.2, rotation: 0, y: 50, ease: "elastic.out(1, 0.3)" }, "-=0.5")
+              
+              .to(".final-msg", { duration: 2, opacity: 1, scale: 1.2, ease: "power1.inOut" });
+        }
+
+        // --- BACKGROUND CANVAS EFFECTS (Hearts & Particles) ---
+        const canvas = document.getElementById('canvas-bg');
+        const ctx = canvas.getContext('2d');
+
+        let width, height;
+        let particles = [];
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = height + Math.random() * 100;
+                this.speed = 1 + Math.random() * 2;
+                this.radius = Math.random() * 3;
+                this.opacity = Math.random();
+                this.color = `hsl(${330 + Math.random() * 30}, 100%, 70%)`; // Pinks/Reds
+                this.wobble = Math.random() * Math.PI * 2;
+            }
+
+            update() {
+                this.y -= this.speed;
+                this.wobble += 0.05;
+                this.x += Math.sin(this.wobble) * 0.5;
+                
+                if (this.y < -50) {
+                    this.y = height + Math.random() * 100;
+                    this.x = Math.random() * width;
+                }
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.globalAlpha = this.opacity;
+                ctx.fill();
+                
+                // Draw Heart occasionally
+                if (this.radius > 2.5) {
+                   ctx.font = "15px Arial";
+                   ctx.fillText("❤️", this.x, this.y);
+                }
+            }
+        }
+
+        function initParticles() {
+            for (let i = 0; i < 50; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, width, height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animate);
+        }
+
+        initParticles();
+        animate();
+
+    </script>
+</body>
+</html>
